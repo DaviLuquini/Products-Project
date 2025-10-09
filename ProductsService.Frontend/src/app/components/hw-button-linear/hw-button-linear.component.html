@@ -1,0 +1,12 @@
+<button
+  [ngClass]="customStyle"
+  type="submit"
+  [class]="'flex rounded-full items-center justify-center py-2 px-2 cursor-pointer ' 
+  + (disableGradient ? '' : 'bg-gradient-to-r from-[#BD00FF] to-[#006BCD]')">
+
+  <div class="flex flex-row gap-2 items-center justify-center">
+    <ng-content select="[left-icon]"></ng-content>
+    <ng-content select="[text]"></ng-content>
+    <ng-content select="[right-icon]"></ng-content>
+  </div>
+</button>

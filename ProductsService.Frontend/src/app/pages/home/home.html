@@ -1,0 +1,115 @@
+<div class="flex flex-col gap-3">
+    <div class="flex flex-col gap-2 border border-secondary-200 rounded-sm
+        shadow-box w-[80%]">
+        <div class="flex flex-row justify-between items-center px-10 py-4
+            bg-[linear-gradient(90deg,#6930E9_0%,#3B1B83_100%)]">
+            <div class="flex flex-row items-center gap-2">
+                <span class="new-amsterdam-regular tracking-wide text-white text-4xl">
+                    Produtos
+                </span>
+            </div>
+        </div>
+        @if (!isLoadingJobProfile) {
+        <div class="flex flex-col p-6">
+            <form (ngSubmit)="onSubmit()" [formGroup]="mainFormGroup" data-invt="form">
+                <div class="flex flex-col gap-6 w-full">
+                    <div class="flex flex-col gap-1">
+                        <span class="mulish-bold text-base tracking-wide text-black">
+                            Qual vaga você busca?
+                        </span>
+                        <div class="w-full">
+                            <input type="text" formControlName="desiredJobTitle"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputDesiredJobTitle">
+                        </div>
+                    </div>
+                    <div class="flex flex-row gap-4 w-full">
+                        <div class="flex flex-col gap-1 w-full">
+                            <span class="mulish-bold text-base tracking-wide text-black">
+                                Salário desejado
+                            </span>
+                            <input type="number" formControlName="expectedSalary"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputExpectedSalary">
+                        </div>
+                        <div class="flex flex-col gap-1 w-full">
+                            <span class="mulish-bold text-base tracking-wide text-black">
+                                Moeda
+                            </span>
+                            <select formControlName="currency"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputCurrency">
+                                <option value="">Selecione</option>
+                                @for (currency of currencies; track currency.value) {
+                                <option [value]="currency.value">{{ currency.label }}</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-row gap-4 w-full">
+                        <div class="flex flex-col gap-1 w-full">
+                            <span class="mulish-bold text-base tracking-wide text-black">
+                                Tipo de contrato
+                            </span>
+                            <select formControlName="contractTypeId"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputContractType">
+                                <option value="">Selecione</option>
+                                @for (type of contractTypes; track type.value) {
+                                <option [value]="type.value">{{ type.label }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="flex flex-col gap-1 w-full">
+                            <span class="mulish-bold text-base tracking-wide text-black">
+                                Tipo de vínculo
+                            </span>
+                            <select formControlName="employmentTypeId"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputEmploymentType">
+                                <option value="">Selecione</option>
+                                @for (type of employmentTypes; track type.value) {
+                                <option [value]="type.value">{{ type.label }}</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="mulish-bold text-base tracking-wide text-black">
+                            Link do seu Github
+                        </span>
+                        <div class="w-full">
+                            <input type="url" formControlName="gitHubUrl"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputGithubUrl">
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <span class="mulish-bold text-base tracking-wide text-black">
+                            Link do seu LinkedIn
+                        </span>
+                        <div class="w-full">
+                            <input type="url" formControlName="linkedInUrl"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                data-invt="inputLinkedInUrl">
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        } @if (isLoadingJobProfile) {
+        <app-job-profile-placeholder></app-job-profile-placeholder>
+        }
+    </div>
+    @if(!isButtonLoading) {
+    <app-hw-button-linear customStyle="w-60 h-12" id="buttonForm" data-invt="buttonForm"
+        [ngClass]="{ 'opacity-50 cursor-not-allowed': isLoadingJobProfile }" (click)="onSubmit()"
+        (keydown)="onSubmit()">
+        <span class="inter text-base text-white" text>Salvar perfil</span>
+    </app-hw-button-linear>
+    } @if(isButtonLoading) {
+    <app-hw-button-linear customStyle="w-60 h-12" data-invt="buttonForm">
+        <app-hw-loading text></app-hw-loading>
+    </app-hw-button-linear>
+    }
+</div>
