@@ -11,8 +11,19 @@ builder.Services.AddScoped<ProductRepository>();
 builder.Services.AddScoped<AppDbContext>();
 
 // Configure EF Core + PostgreSQL
+//Localhost
+//builder.Services.AddDbContext<AppDbContext>(options =>
+//    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+var host = Environment.GetEnvironmentVariable("HOST");
+var database = Environment.GetEnvironmentVariable("DATABASE");
+var username = Environment.GetEnvironmentVariable("USERNAME");
+var password = Environment.GetEnvironmentVariable("PASSWORD");
+
+var connectionString = $"Host={host};Port=5432;Database={database};Username={username};Password={password}";
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(connectionString));
+
 
 // OpenAPI & Swagger
 builder.Services.AddOpenApi();
