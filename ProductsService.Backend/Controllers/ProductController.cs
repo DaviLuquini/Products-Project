@@ -46,10 +46,43 @@ public class ProductController(ProductRepository repository) : ControllerBase
     [HttpPost]
     public ActionResult<ProductResponseDTO> PostProduct([FromBody] ProductDTO product)
     {
-        if (product.Price < 0)
-            return BadRequest("Price must be greater than 0");
+        var addedProduct = _repository.AddProduct(product);
 
-        return Ok(_repository.AddProduct(product));
+        if(addedProduct == null)
+            return Conflict("Product with the same SKU already exists");
+
+        return Ok(addedProduct);
+    }
+
+    [HttpPut("{id}")]
+    public ActionResult<ProductResponseDTO> UpdateProduct(Guid id, [FromBody] ProductDTO newProduct)
+    {
+        try
+        {
+            var updatedProduct = _repository.UpdateProduct(id, newProduct);
+
+            if (updatedProduct == null)
+                return NotFound("Product not found");
+
+            return Ok(updatedProduct);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("SKU already exists"))
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+
+
+    [HttpDelete]
+    public ActionResult<ProductResponseDTO> DeleteProduct(Guid productId)
+    {
+        var deletedProduct = _repository.DeleteProduct(productId);
+
+        if (deletedProduct == null)
+            return NotFound("Product not found");
+
+        return Ok(deletedProduct);
     }
 
     static private char GetFirstMissingLetter(string name)

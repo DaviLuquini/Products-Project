@@ -8,8 +8,14 @@ namespace ProductsService.Infrastructure.Database
     {
         private readonly AppDbContext _context = context;
 
-        public Product AddProduct(ProductDTO dto)
+        public Product? AddProduct(ProductDTO dto)
         {
+            var existing = _context.Products
+                .FirstOrDefault(p => p.SKU.ToLower() == dto.SKU.ToLower());
+
+            if (existing != null)
+                return null;
+
             var product = new Product {
                 Id = Guid.NewGuid(),
                 Name = dto.Name,
@@ -23,6 +29,7 @@ namespace ProductsService.Infrastructure.Database
             return product;
         }
 
+
         public List<Product> GetAllProducts()
         {
             return _context.Products
@@ -35,20 +42,27 @@ namespace ProductsService.Infrastructure.Database
             return _context.Products.Find(id);
         }
 
-        public Product? UpdateProduct(Guid id, ProductDTO newProduct)
+        public Product? UpdateProduct(Guid id, ProductDTO dto)
         {
-            var existingProduct = _context.Products.Find(id);
+            var product = _context.Products.FirstOrDefault(p => p.Id == id);
 
-            if (existingProduct == null)
+            if (product == null)
                 return null;
 
-            existingProduct.Name = newProduct.Name;
-            existingProduct.Price = newProduct.Price;
-            existingProduct.SKU = newProduct.SKU;
+            var existingSku = _context.Products
+                .FirstOrDefault(p => p.SKU.ToLower() == dto.SKU.ToLower() && p.Id != id);
 
+            if (existingSku != null)
+                throw new InvalidOperationException("SKU already exists for another product.");
+
+            product.Name = dto.Name;
+            product.Price = dto.Price;
+            product.SKU = dto.SKU;
+
+            _context.Products.Update(product);
             _context.SaveChanges();
 
-            return existingProduct;
+            return product;
         }
 
         public Product? DeleteProduct(Guid id)

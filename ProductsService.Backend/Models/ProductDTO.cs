@@ -6,7 +6,7 @@ namespace ProductsService.Models
     {
         public required string Name { get; set; }
 
-        [Range(0.01, double.MaxValue)]
+        [Range(0.01, 999999)]
         public required decimal Price { get; set; }
 
         public required string SKU { get; set; }
