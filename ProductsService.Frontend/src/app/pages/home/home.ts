@@ -1,94 +1,47 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { JobProfileForm } from 'src/app/components/models/form/job-profile-form';
-import { IJobProfile } from 'src/app/components/models/job-profile';
-import { HwButtonLinearComponent } from "src/app/components/buttons/hw-button-linear/hw-button-linear.component";
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, NgModel, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
-import { UsersService } from 'src/app/services/users/app/users-app.service';
-import { IUser } from 'src/app/components/models/user';
-import { PersonPictureComponent } from "src/app/components/person-picture/person-picture.component";
-import { OpportunitiesAppService } from 'src/app/services/opportunities/app/opportunities-app.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { HwLoadingComponent } from "src/app/components/hw-loading/hw-loading.component";
-import { JobProfilePlaceholderComponent } from "src/app/components/layout/placeholder/job-profile-placeholder/job-profile-placeholder.component";
+import { ButtonLinearComponent } from "../../components/button-linear/button-linear.component";
+import { HomeService } from '../../services/home.service';
+import { IProduct } from '../../models/product';
+import { LoadingComponent } from "../../components/loading/loading.component";
+import { CardSkeleton } from "../../components/card-skeleton/card-skeleton";
 
 @Component({
   selector: 'app-home',
-  imports: [ReactiveFormsModule, CommonModule, HwButtonLinearComponent, HwLoadingComponent, JobProfilePlaceholderComponent],
+  imports: [ReactiveFormsModule, CommonModule, ButtonLinearComponent, LoadingComponent, FormsModule, CardSkeleton],
   templateUrl: './home.html',
-  styleUrl: './home.scss'
+  styleUrl: './home.css'
 })
-export class Home implements OnInit {
+export class Home implements OnInit, OnDestroy {
   public onDestroy$: Subject<void> = new Subject<void>();
-  private readonly usersService = inject(UsersService);
-  private readonly jobsService = inject(OpportunitiesAppService);
-  private readonly INVTMessagesService = inject(INVTMessagesService);
-  private readonly INVTErrorsService = inject(INVTErrorsService);
-  public userProfile?: IUser;
   public isButtonLoading = false;
-  public isLoadingJobProfile = false;
-  public jobProfile?: IJobProfile;
+  public isLoadingProducts = false;
+  public trashLoadingMap: { [id: string]: boolean } = {};
+  public saveLoadingMap: { [id: string]: boolean } = {};
+  public products: IProduct[] = [];
+  public mainFormGroup: FormGroup;
+  public editingProductId: string | null = null;
+  public editingProduct: IProduct = {} as IProduct;
 
-  public currencies = [
-    { value: 'BRL', label: 'Real (BRL)' },
-    { value: 'USD', label: 'Dólar (USD)' },
-    { value: 'EUR', label: 'Euro (EUR)' }
-  ];
 
-  public contractTypes = [
-    { value: 1, label: 'CLT' },
-    { value: 2, label: 'PJ' },
-    { value: 3, label: 'Freelancer' }
-  ];
 
-  public employmentTypes = [
-    { value: 1, label: 'Presencial' },
-    { value: 2, label: 'Remoto' },
-    { value: 3, label: 'Híbrido' }
-  ];
+  constructor(
+    private readonly formBuilder: FormBuilder,
+    private readonly homeService: HomeService
+  ) {
+    this.mainFormGroup = this.formBuilder.group({
+      name: ['', Validators.required],
+      sku: ['', Validators.required],
+      price: ['', [Validators.required, Validators.min(0)]],
+    });
+  }
 
-  mainFormGroup: FormGroup = this.formBuilder.group({
-    id: [''],
-    desiredJobTitle: ['', Validators.required],
-    expectedSalary: ['', Validators.required],
-    currency: ['', Validators.required],
-    contractTypeId: ['', Validators.required],
-    employmentTypeId: ['', Validators.required],
-    linkedInUrl: [''],
-    gitHubUrl: ['']
-  });
-
-  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
-    this.isLoadingJobProfile = true;
-    this.jobsService.getJobsProfile().pipe(takeUntil(this.onDestroy$)).subscribe({
-      next: (profile: IJobProfile) => {
-        this.jobProfile = profile;
-        this.fillFormJobProfileInformation(this.jobProfile);
-        this.isLoadingJobProfile = false;
-      },
-      error: (err: HttpErrorResponse) => {
-        this.isLoadingJobProfile = false;
-        this.INVTMessagesService.showError(
-          this.INVTErrorsService.buildMessageError(err)
-        );
-      },
-    });
-
-
-    this.usersService.getUserProfile();
-    this.usersService.userProfile$
-      .pipe(takeUntil(this.onDestroy$))
-      .subscribe({
-        next: (profile) => {
-          if (!profile) {
-            return;
-          }
-          this.userProfile = profile;
-        },
-      });
+    this.loadProducts();
   }
 
   ngOnDestroy() {
@@ -96,43 +49,97 @@ export class Home implements OnInit {
     this.onDestroy$.complete();
   }
 
-  fillFormJobProfileInformation(jobProfile: IJobProfile) {
-    this.mainFormGroup.patchValue({
-      id: jobProfile.id,
-      desiredJobTitle: jobProfile.desiredJobTitle,
-      expectedSalary: jobProfile.expectedSalary,
-      currency: jobProfile.currency,
-      contractTypeId: jobProfile.contractTypeId,
-      employmentTypeId: jobProfile.employmentTypeId,
-      linkedInUrl: jobProfile.linkedInUrl,
-      gitHubUrl: jobProfile.gitHubUrl
-    });
+  loadProducts() {
+    this.isLoadingProducts = true;
+    this.homeService.getProductsList()
+      .pipe(takeUntil(this.onDestroy$))
+      .subscribe({
+        next: (products: IProduct[]) => {
+          this.products = products;
+          this.isLoadingProducts = false;
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isLoadingProducts = false;
+          console.error('Erro ao carregar produtos:', err);
+        },
+      });
   }
 
   onSubmit(): void {
     if (!this.mainFormGroup.valid) {
-      INVTUtilities.validateAllFormFields(this.mainFormGroup);
+      this.mainFormGroup.markAllAsTouched();
       return;
     }
     this.isButtonLoading = true;
-    this.jobsService.updateJobProfile(
-      this.mainFormGroup.value
-    ).subscribe({
-      next: () => {
-        this.isButtonLoading = false;
-        this.INVTMessagesService.showSuccess(
-          "Dados do usuário atualizados"
-        );
-        this.jobsService.setJobProfile(
-          this.mainFormGroup.value
-        );
-      },
-      error: (err: HttpErrorResponse) => {
-        this.isButtonLoading = false;
-        this.INVTMessagesService.showError(
-          this.INVTErrorsService.buildMessageError(err)
-        );
-      },
+    const productData: IProduct = this.mainFormGroup.value;
+
+    this.homeService.createProduct(productData)
+      .pipe(takeUntil(this.onDestroy$))
+      .subscribe({
+        next: (newProduct: IProduct) => {
+          this.isButtonLoading = false;
+          this.mainFormGroup.reset();
+          this.loadProducts();
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isButtonLoading = false;
+          console.error('Erro ao criar produto:', err);
+        },
+      });
+  }
+
+  deleteProduct(productId: string): void {
+    this.trashLoadingMap[productId] = true;
+
+    this.homeService.deleteProduct(productId)
+      .pipe(takeUntil(this.onDestroy$))
+      .subscribe({
+        next: () => {
+          this.products = this.products.filter(p => p.id !== productId);
+          delete this.trashLoadingMap[productId];
+        },
+        error: (err: HttpErrorResponse) => {
+          delete this.trashLoadingMap[productId];
+          console.error('Erro ao deletar produto:', err);
+        },
+      });
+  }
+
+  copyToClipboard(value: string) {
+    navigator.clipboard.writeText(value).then(() => {
+      alert('ID copiado para a área de transferência!');
     });
   }
+
+  getShortId(id: string) {
+    return id.slice(0, 8) + '...';
+  }
+
+  startEdit(product: IProduct) {
+    this.editingProductId = product.id;
+    this.editingProduct = { ...product };
+  }
+
+  cancelEdit() {
+    this.editingProductId = null;
+  }
+
+  saveEdit(productId: string) {
+    this.saveLoadingMap[productId] = true;
+
+    this.homeService.updateProduct(productId, this.editingProduct)
+      .pipe(takeUntil(this.onDestroy$))
+      .subscribe({
+        next: () => {
+          this.loadProducts();
+          delete this.saveLoadingMap[productId];
+          this.editingProductId = null;
+        },
+        error: (err) => {
+          delete this.saveLoadingMap[productId];
+          console.error('Erro ao atualizar produto', err);
+        }
+      });
+  }
+
 }

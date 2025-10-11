@@ -1,6 +1,6 @@
-<div class="flex flex-col gap-3">
+<div class="flex flex-col w-full">
     <div class="flex flex-col gap-2 border border-secondary-200 rounded-sm
-        shadow-box w-[80%]">
+        shadow-box w-full">
         <div class="flex flex-row justify-between items-center px-10 py-4
             bg-[linear-gradient(90deg,#6930E9_0%,#3B1B83_100%)]">
             <div class="flex flex-row items-center gap-2">
@@ -9,107 +9,133 @@
                 </span>
             </div>
         </div>
-        @if (!isLoadingJobProfile) {
-        <div class="flex flex-col p-6">
-            <form (ngSubmit)="onSubmit()" [formGroup]="mainFormGroup" data-invt="form">
+        @if (isLoadingProducts) {
+        <app-card-skeleton></app-card-skeleton>
+        }
+        @if (!isLoadingProducts) {
+        <div class="flex flex-col p-6 gap-4">
+            <form (ngSubmit)="onSubmit()" [formGroup]="mainFormGroup">
                 <div class="flex flex-col gap-6 w-full">
                     <div class="flex flex-col gap-1">
                         <span class="mulish-bold text-base tracking-wide text-black">
-                            Qual vaga você busca?
+                            Nome do Produto
                         </span>
-                        <div class="w-full">
-                            <input type="text" formControlName="desiredJobTitle"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputDesiredJobTitle">
-                        </div>
+                        <input type="text" formControlName="name" placeholder="Digite o nome do produto"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
                     </div>
-                    <div class="flex flex-row gap-4 w-full">
-                        <div class="flex flex-col gap-1 w-full">
-                            <span class="mulish-bold text-base tracking-wide text-black">
-                                Salário desejado
-                            </span>
-                            <input type="number" formControlName="expectedSalary"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputExpectedSalary">
-                        </div>
-                        <div class="flex flex-col gap-1 w-full">
-                            <span class="mulish-bold text-base tracking-wide text-black">
-                                Moeda
-                            </span>
-                            <select formControlName="currency"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputCurrency">
-                                <option value="">Selecione</option>
-                                @for (currency of currencies; track currency.value) {
-                                <option [value]="currency.value">{{ currency.label }}</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-                    <div class="flex flex-row gap-4 w-full">
-                        <div class="flex flex-col gap-1 w-full">
-                            <span class="mulish-bold text-base tracking-wide text-black">
-                                Tipo de contrato
-                            </span>
-                            <select formControlName="contractTypeId"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputContractType">
-                                <option value="">Selecione</option>
-                                @for (type of contractTypes; track type.value) {
-                                <option [value]="type.value">{{ type.label }}</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="flex flex-col gap-1 w-full">
-                            <span class="mulish-bold text-base tracking-wide text-black">
-                                Tipo de vínculo
-                            </span>
-                            <select formControlName="employmentTypeId"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputEmploymentType">
-                                <option value="">Selecione</option>
-                                @for (type of employmentTypes; track type.value) {
-                                <option [value]="type.value">{{ type.label }}</option>
-                                }
-                            </select>
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <span class="mulish-bold text-base tracking-wide text-black">
-                            Link do seu Github
+                    <div class="flex flex-col gap-1 w-1/3">
+                        <span class="mulish-bold text-sm tracking-wide text-black">
+                            SKU
                         </span>
-                        <div class="w-full">
-                            <input type="url" formControlName="gitHubUrl"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputGithubUrl">
-                        </div>
+                        <input type="text" formControlName="sku" placeholder="Digite o SKU"
+                            class="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
                     </div>
-                    <div class="flex flex-col gap-1">
-                        <span class="mulish-bold text-base tracking-wide text-black">
-                            Link do seu LinkedIn
+                    <div class="flex flex-col gap-1 w-1/3">
+                        <span class="mulish-bold text-sm tracking-wide text-black">
+                            Preço
                         </span>
-                        <div class="w-full">
-                            <input type="url" formControlName="linkedInUrl"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                                data-invt="inputLinkedInUrl">
-                        </div>
+                        <input type="number" formControlName="price" step="0.01" placeholder="0,00"
+                            class="w-full px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
                     </div>
                 </div>
             </form>
+            <div class="flex items-center justify-center">
+                @if(!isButtonLoading) {
+                <app-button-linear customStyle="w-60 h-12" id="buttonForm"
+                    [ngClass]="{ 'opacity-50 cursor-not-allowed': isLoadingProducts }" (click)="onSubmit()"
+                    (keydown)="onSubmit()">
+                    <span class="inter text-base text-white" text>Adicionar Produto</span>
+                </app-button-linear>
+                } @if(isButtonLoading) {
+                <app-button-linear customStyle="w-60 h-12">
+                    <app-loading text></app-loading>
+                </app-button-linear>
+                }
+            </div>
+            @if (products.length > 0) {
+            <div class="">
+                <h3 class="mulish-bold text-lg tracking-wide text-black mb-4">Lista de Produtos</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    @for (product of products; track product.id) {
+                    <div class="p-4 border border-gray-200 rounded-md shadow-md items-center">
+                        <span class="text-base mulish-bold mb-3 flex items-center justify-between gap-2">
+                            @if(editingProductId !== product.id) {
+                            <span>{{ product.name }}</span>
+                            <div class="flex gap-2 items-center">
+                                <button type="button" class="text-blue-500 hover:text-blue-700 cursor-pointer"
+                                    (click)="startEdit(product)">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                @if(!trashLoadingMap[product.id]) {
+                                <button type="button" class="text-red-500 hover:text-red-700 cursor-pointer"
+                                    (click)="deleteProduct(product.id)">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                                }
+                                @if(trashLoadingMap[product.id]) {
+                                <app-loading customStyle="text-black h-4 w-4"></app-loading>
+                                }
+                            </div>
+                            }
+                            @if(editingProductId === product.id) {
+                            <span class="text-blue-600">Editando...</span>
+                            }
+                        </span>
+                        <div class="flex flex-col gap-2 text-sm text-gray-700">
+                            <div class="flex gap-2 items-center">
+                                <span class="font-semibold min-w-[60px]">Nome:</span>
+                                @if(editingProductId === product.id) {
+                                <input type="text" [(ngModel)]="editingProduct.name"
+                                    class="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
+                                } @else {
+                                <span>{{ product.name }}</span>
+                                }
+                            </div>
+                            <div class="flex gap-2 items-center">
+                                <span class="font-semibold min-w-[60px]">SKU:</span>
+                                @if(editingProductId === product.id) {
+                                <input type="text" [(ngModel)]="editingProduct.sku"
+                                    class="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
+                                } @else {
+                                <span>{{ product.sku }}</span>
+                                }
+                            </div>
+                            <div class="flex gap-2 items-center">
+                                <span class="font-semibold min-w-[60px]">Preço:</span>
+                                @if(editingProductId === product.id) {
+                                <input type="number" [(ngModel)]="editingProduct.price" step="0.01"
+                                    class="flex-1 px-2 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
+                                } @else {
+                                <span>R$ {{ product.price }}</span>
+                                }
+                            </div>
+                            @if(editingProductId === product.id) {
+                            <div class="flex gap-2 mt-2 items-center">
+                                @if(!saveLoadingMap[product.id]) {
+                                <button type="button"
+                                    class="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 cursor-pointer"
+                                    (click)="saveEdit(product.id)">
+                                    Salvar
+                                </button>
+                                }
+                                @if(saveLoadingMap[product.id]) {
+                                <app-loading customStyle="text-black h-4 w-4"></app-loading>
+                                }
+                                <button type="button"
+                                    class="px-3 py-1 bg-gray-300 text-black rounded hover:bg-gray-400 cursor-pointer"
+                                    (click)="cancelEdit()">
+                                    Cancelar
+                                </button>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+            </div>
+            }
         </div>
-        } @if (isLoadingJobProfile) {
-        <app-job-profile-placeholder></app-job-profile-placeholder>
         }
     </div>
-    @if(!isButtonLoading) {
-    <app-hw-button-linear customStyle="w-60 h-12" id="buttonForm" data-invt="buttonForm"
-        [ngClass]="{ 'opacity-50 cursor-not-allowed': isLoadingJobProfile }" (click)="onSubmit()"
-        (keydown)="onSubmit()">
-        <span class="inter text-base text-white" text>Salvar perfil</span>
-    </app-hw-button-linear>
-    } @if(isButtonLoading) {
-    <app-hw-button-linear customStyle="w-60 h-12" data-invt="buttonForm">
-        <app-hw-loading text></app-hw-loading>
-    </app-hw-button-linear>
-    }
 </div>

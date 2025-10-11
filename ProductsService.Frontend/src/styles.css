@@ -1,2 +1,21 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+body {
+    margin: 0;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+.new-amsterdam-regular {
+    font-family: "New Amsterdam", sans-serif;
+}
+
+.mulish-bold {
+    font-family: "Mulish", sans-serif;
+    font-weight: 700;
+}
+
+.inter {
+    font-family: "Inter", sans-serif;
+}

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HwButtonLinearComponent } from './hw-button-linear.component';
+import { LoadingComponent } from './loading.component';
 
-describe('HwButtonLinearComponent', () => {
-  let component: HwButtonLinearComponent;
-  let fixture: ComponentFixture<HwButtonLinearComponent>;
+describe('LoadingComponent', () => {
+  let component: LoadingComponent;
+  let fixture: ComponentFixture<LoadingComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HwButtonLinearComponent]
+      imports: [LoadingComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(HwButtonLinearComponent);
+    fixture = TestBed.createComponent(LoadingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

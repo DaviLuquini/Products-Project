@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { HwLoadingComponent } from './hw-loading.component';
+import { CardSkeleton } from './card-skeleton';
 
-describe('HwLoadingComponent', () => {
-  let component: HwLoadingComponent;
-  let fixture: ComponentFixture<HwLoadingComponent>;
+describe('CardSkeleton', () => {
+  let component: CardSkeleton;
+  let fixture: ComponentFixture<CardSkeleton>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HwLoadingComponent]
+      imports: [CardSkeleton]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(HwLoadingComponent);
+    fixture = TestBed.createComponent(CardSkeleton);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
