@@ -1,15 +1,11 @@
 {
-  "routes": [
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/products-service.frontend/browser",
+  "framework": "angular",
+  "rewrites": [
     {
-      "src": "/browser/(.*)",
-      "dest": "/browser/$1"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/browser/index.html"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
