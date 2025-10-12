@@ -10,7 +10,7 @@ Aplicação composta por um Frontend em Angular e um Backend em .NET, com banco 
 A URL de produção do Frontend se comunica com o Backend hospedado na Northflank.
 
 FrontEnd:
-<img width="1444" height="910" alt="Captura de tela 2025-10-11 184118" src="https://github.com/user-attachments/assets/a18f0dc2-c5d7-423a-860d-b0e7f43a3698" />
+<img width="1912" height="968" alt="Captura de tela 2025-10-12 152518" src="https://github.com/user-attachments/assets/ca009d0f-5654-4a7c-b8df-44df536541fc" />
 
 BackEnd:
 <img width="1904" height="981" alt="Captura de tela 2025-10-09 175541" src="https://github.com/user-attachments/assets/076280e3-01cf-4787-96b5-e64cc9bd1480" />
